@@ -24,12 +24,9 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Korea Trip &amp; Food Survival">
 <meta name="twitter:description" content="Free Korea travel planner &amp; Korean show-to-staff cards for visitors. Works offline, no sign-in.">
-<!-- Analytics placeholder (not installed yet — no tracking is running on this page).
-     To turn on visitor stats, paste ONE of the lines below with your real ID/token:
-     GA4:           <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
-                    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
-     Cloudflare:    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"YOUR_CLOUDFLARE_TOKEN"}'></script>
--->
+<!-- Google Analytics 4 (gtag.js) — property "Korea Trip & Food Survival", web stream https://ttorany8-tech.github.io/korea-trip-survival/ -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JGF81JGSJ2"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-JGF81JGSJ2');</script>
 <style>
   :root {
     --ground: #F6F7F9;
@@ -563,6 +560,14 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+
+  /* ---------- ANALYTICS (GA4) ---------- */
+
+  function track(name, params) {
+    if (typeof gtag !== 'function') return;
+    try { gtag('event', name, params || {}); } catch (e) {}
+  }
+
   function lsGet(key, def) {
     try { var v = localStorage.getItem(key); return v === null ? def : v; } catch (e) { return def; }
   }
@@ -1135,6 +1140,8 @@
     ovList = currentCards();
     if (!ovList.length) return;
     ovIdx = Math.max(0, Math.min(i, ovList.length - 1));
+    var card = ovList[ovIdx] || {};
+    track('show_card', card.custom ? { card_type: 'custom_destination' } : { card_type: 'phrase', card_id: card.id || '' });
     lastFocus = document.activeElement;
     paintOverlay();
     var ov = $('#overlay');
@@ -1322,6 +1329,14 @@
     $('#panel-prep').addEventListener('change', function (e) {
       var box = e.target;
       if (box && box.matches && box.matches('input[data-prep]')) togglePrep(box);
+    });
+
+    $('#panel-prep').addEventListener('click', function (e) {
+      var a = e.target.closest('a[href]');
+      if (!a) return;
+      var host = '';
+      try { host = new URL(a.href, location.href).hostname; } catch (err) {}
+      track('outbound_click', { link_url: a.href, link_domain: host, link_text: (a.textContent || '').trim().slice(0, 100) });
     });
 
     $('#panel-prep').addEventListener('click', function (e) {
